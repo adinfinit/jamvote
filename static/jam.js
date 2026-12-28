@@ -123,6 +123,57 @@
 	};
 })(window);
 
+// Sort each results table independently, keeping the original rank with its row.
+document.addEventListener("DOMContentLoaded", function() {
+	"use strict";
+	if (!Element.prototype.replaceChildren) return;
+
+	document.querySelectorAll("table.results-table").forEach(function(table) {
+		const body = table.tBodies[0];
+		const rows = Array.from(body.rows);
+		if (!rows.length) return;
+
+		const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: "base"});
+		let active;
+
+		function sortBy(column) {
+			const ascending = column.getAttribute("aria-sort") === "descending";
+			if (active) active.removeAttribute("aria-sort");
+			active = column;
+			column.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+
+			// Always start from the server order so ties ignore earlier sorts.
+			const text = column.dataset.sort === "text";
+			const entries = rows.map(function(row) {
+				const cell = row.cells[column.cellIndex];
+				const label = cell && cell.colSpan === 1 ? cell.textContent.trim() : "";
+				const value = text ? label : Number(label);
+				const noncompeting = column.dataset.sort === "score" && row.hasAttribute("data-noncompeting");
+				return {row, value, noncompeting, missing: !label || Number.isNaN(value)};
+			});
+			entries.sort(function(a, b) {
+				// Noncompeting teams can receive votes but are outside the rankings.
+				if (a.noncompeting !== b.noncompeting) return a.noncompeting ? 1 : -1;
+				// Missing values stay last in either direction.
+				if (a.missing || b.missing) return a.missing - b.missing;
+				const order = text ? collator.compare(a.value, b.value) : a.value - b.value;
+				return ascending ? order : -order;
+			});
+			body.replaceChildren(...entries.map(entry => entry.row));
+		}
+
+		table.tHead.querySelectorAll("th").forEach(function(column) {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.textContent = column.textContent;
+			button.setAttribute("aria-label", column.title || column.textContent);
+			button.addEventListener("click", () => sortBy(column));
+			column.replaceChildren(button);
+		});
+		sortBy(table.tHead.querySelector("[data-default-sort]"));
+	});
+});
+
 // Theme Toggle - Dark/Light Mode
 (function() {
 	var STORAGE_KEY = 'jamvote-theme';

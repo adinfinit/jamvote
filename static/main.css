@@ -1939,6 +1939,32 @@ dt {
 }
 
 /* --- Results Page --- */
+.results-table th:has(button) {
+  padding: 0;
+}
+
+.results-table th button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+
+  &:hover { background: var(--blue-light); color: var(--blue); }
+  &:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  &::after { content: ""; display: inline-block; width: 1em; margin-left: 0.25em; }
+}
+
+.results-table th[aria-sort] { color: var(--blue); }
+.results-table th[aria-sort="descending"] button::after { content: "↓"; }
+.results-table th[aria-sort="ascending"] button::after { content: "↑"; }
+
 .rank-badge {
   width: 28px;
   height: 28px;

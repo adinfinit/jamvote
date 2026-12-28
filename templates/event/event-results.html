@@ -10,23 +10,11 @@
 	</div>
 
 	<div class="table-wrap mb-32">
-		<table>
-			<thead>
-				<tr>
-					<th style="width:50px;">#</th>
-					<th>Team</th>
-					<th>Game</th>
-					<th style="width:5%;" title="Theme">The</th>
-					<th style="width:5%;" title="Enjoyment">Enj</th>
-					<th style="width:5%;" title="Aesthetics">Aes</th>
-					<th style="width:5%;" title="Innovation">Inn</th>
-					<th style="width:5%;" title="Bonus">Bon</th>
-					<th style="width:90px;" title="Overall">Overall</th>
-				</tr>
-			</thead>
+		<table class="results-table">
+			{{ template "event-results-header" }}
 			<tbody>
 				{{ range $index, $result := .Results }}
-				<tr{{if and (.IsCompeting) (lt $index 3)}} class="rank-{{add 1 $index}}"{{end}}>
+				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}{{if and (.IsCompeting) (lt $index 3)}} class="rank-{{add 1 $index}}"{{end}}>
 					<td>{{if not .IsCompeting}}<span title="{{if .Game.Noncompeting}}Noncompeting{{else}}Not submitted{{end}}" class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge {{if eq $index 0}}rank-1-badge{{else if eq $index 1}}rank-2-badge{{else if eq $index 2}}rank-3-badge{{else}}rank-default-badge{{end}}">{{add 1 $index}}</span>{{end}}</td>
 					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
 					<td>{{.Game.Name}}</td>
@@ -54,23 +42,11 @@
 	</div>
 
 	<div class="table-wrap mb-32">
-		<table>
-			<thead>
-				<tr>
-					<th style="width:50px;">#</th>
-					<th>Team</th>
-					<th>Game</th>
-					<th style="width:5%;" title="Theme">The</th>
-					<th style="width:5%;" title="Enjoyment">Enj</th>
-					<th style="width:5%;" title="Aesthetics">Aes</th>
-					<th style="width:5%;" title="Innovation">Inn</th>
-					<th style="width:5%;" title="Bonus">Bon</th>
-					<th style="width:90px;" title="Overall">Overall</th>
-				</tr>
-			</thead>
+		<table class="results-table">
+			{{ template "event-results-header" }}
 			<tbody>
 				{{ range $index, $result := .Results }}
-				<tr>
+				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}>
 					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{add 1 $index}}</span>{{end}}</td>
 					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
 					<td>{{.Game.Name}}</td>
@@ -97,23 +73,11 @@
 	</div>
 
 	<div class="table-wrap mb-32">
-		<table>
-			<thead>
-				<tr>
-					<th style="width:50px;">#</th>
-					<th>Team</th>
-					<th>Game</th>
-					<th style="width:5%;" title="Theme">The</th>
-					<th style="width:5%;" title="Enjoyment">Enj</th>
-					<th style="width:5%;" title="Aesthetics">Aes</th>
-					<th style="width:5%;" title="Innovation">Inn</th>
-					<th style="width:5%;" title="Bonus">Bon</th>
-					<th style="width:90px;" title="Overall">Overall</th>
-				</tr>
-			</thead>
+		<table class="results-table">
+			{{ template "event-results-header" }}
 			<tbody>
 				{{ range $index, $result := .Results }}
-				<tr>
+				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}>
 					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{add 1 $index}}</span>{{end}}</td>
 					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
 					<td>{{.Game.Name}}</td>
@@ -136,3 +100,19 @@
 </section>
 
 {{ template "foot" . }}
+
+{{ define "event-results-header" }}
+<thead>
+	<tr>
+		<th style="width:50px;" title="Rank" data-sort="rank">#</th>
+		<th data-sort="text">Team</th>
+		<th data-sort="text">Game</th>
+		<th style="width:5%;" data-sort="score" title="Theme">The</th>
+		<th style="width:5%;" data-sort="score" title="Enjoyment">Enj</th>
+		<th style="width:5%;" data-sort="score" title="Aesthetics">Aes</th>
+		<th style="width:5%;" data-sort="score" title="Innovation">Inn</th>
+		<th style="width:5%;" data-sort="score" title="Bonus">Bon</th>
+		<th style="width:90px;" title="Overall" data-sort="score" data-default-sort>Overall</th>
+	</tr>
+</thead>
+{{ end }}
