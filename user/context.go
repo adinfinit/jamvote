@@ -48,6 +48,10 @@ func (server *Server) CurrentUser(context *Context) *User {
 		user.NewUser = true
 		return user
 	}
+	if err != nil {
+		context.Site.Log.Error("failed to load current user", "error", err)
+		return nil
+	}
 
 	// override user rights from credentials
 	user.Admin = user.Admin || cred.Admin
