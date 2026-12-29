@@ -214,7 +214,10 @@ func (server *Server) Vote(context *Context) {
 
 		err := context.Events.SubmitBallot(context.Event.ID, ballot)
 		if err != nil {
-			context.FlashError(err.Error())
+			context.FlashErrorNow(fmt.Sprintf("Unable to save vote: %v", err))
+			context.Response.WriteHeader(http.StatusInternalServerError)
+			context.Render("event-vote")
+			return
 		}
 
 		context.Redirect(context.Event.Path("voting"), http.StatusSeeOther)

@@ -125,7 +125,7 @@ type Aspects struct {
 // Aspect is a single criteria with an optional comment.
 type Aspect struct {
 	Score   float64
-	Comment string
+	Comment string `datastore:",noindex"` // indexed strings are limited to 1500 bytes
 }
 
 // AspectsInfo contains all scores for aspects.
