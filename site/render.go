@@ -23,6 +23,9 @@ func init() {
 	}
 }
 
+// InputTimeLayout is the time layout used by datetime-local inputs.
+const InputTimeLayout = "2006-01-02T15:04"
+
 // templatesDir extracts the base directory from a glob pattern.
 func templatesDir(glob string) string {
 	dir := glob
@@ -54,6 +57,9 @@ func (server *Server) parseTemplates(glob string) (*template.Template, error) {
 		},
 		"formatRFC": func(t time.Time) string {
 			return t.In(APTLocation).Format(time.RFC3339)
+		},
+		"formatInputTime": func(t time.Time) string {
+			return t.In(APTLocation).Format(InputTimeLayout)
 		},
 		"formatDate": func(t time.Time) string {
 			return t.In(APTLocation).Format("Jan 2, 2006")

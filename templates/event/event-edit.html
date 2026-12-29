@@ -47,22 +47,22 @@
 
 				<div class="field">
 					<label for="StartTime">Start Time</label>
-					<input type="datetime-local" id="StartTime" name="StartTime" class="form-input" {{ if isValidTime .Event.StartTime}}value="{{.Event.StartTime.Format "2006-01-02T15:04"}}"{{end}}>
+					<input type="datetime-local" id="StartTime" name="StartTime" class="form-input" {{ if isValidTime .Event.StartTime}}value="{{formatInputTime .Event.StartTime}}"{{end}}>
 				</div>
 
 				<div class="field">
 					<label for="EndTime">End Time</label>
-					<input type="datetime-local" id="EndTime" name="EndTime" class="form-input" {{ if isValidTime .Event.EndTime}}value="{{.Event.EndTime.Format "2006-01-02T15:04"}}"{{end}}>
+					<input type="datetime-local" id="EndTime" name="EndTime" class="form-input" {{ if isValidTime .Event.EndTime}}value="{{formatInputTime .Event.EndTime}}"{{end}}>
 				</div>
 
 				<div class="field">
 					<label for="VotingOpens">Voting Opens</label>
-					<input type="datetime-local" id="VotingOpens" name="VotingOpens" class="form-input" {{ if isValidTime .Event.VotingOpens}}value="{{.Event.VotingOpens.Format "2006-01-02T15:04"}}"{{end}}>
+					<input type="datetime-local" id="VotingOpens" name="VotingOpens" class="form-input" {{ if isValidTime .Event.VotingOpens}}value="{{formatInputTime .Event.VotingOpens}}"{{end}}>
 				</div>
 
 				<div class="field">
 					<label for="VotingCloses">Voting Closes</label>
-					<input type="datetime-local" id="VotingCloses" name="VotingCloses" class="form-input" {{ if isValidTime .Event.VotingCloses}}value="{{.Event.VotingCloses.Format "2006-01-02T15:04"}}"{{end}}>
+					<input type="datetime-local" id="VotingCloses" name="VotingCloses" class="form-input" {{ if isValidTime .Event.VotingCloses}}value="{{formatInputTime .Event.VotingCloses}}"{{end}}>
 				</div>
 			</fieldset>
 

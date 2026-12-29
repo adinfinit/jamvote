@@ -71,7 +71,7 @@ func (server *Server) CreateEvent(context *Context) {
 		if starttime == "" {
 			event.StartTime = time.Time{}
 		} else {
-			t, err := time.ParseInLocation("2006-01-02T15:04", starttime, site.APTLocation)
+			t, err := time.ParseInLocation(site.InputTimeLayout, starttime, site.APTLocation)
 			if err != nil {
 				context.FlashErrorNow(err.Error())
 				context.Response.WriteHeader(http.StatusBadRequest)
@@ -84,7 +84,7 @@ func (server *Server) CreateEvent(context *Context) {
 		if endtime == "" {
 			event.EndTime = time.Time{}
 		} else {
-			t, err := time.ParseInLocation("2006-01-02T15:04", endtime, site.APTLocation)
+			t, err := time.ParseInLocation(site.InputTimeLayout, endtime, site.APTLocation)
 			if err != nil {
 				context.FlashErrorNow(err.Error())
 				context.Response.WriteHeader(http.StatusBadRequest)
@@ -179,7 +179,7 @@ func (server *Server) EditEvent(context *Context) {
 		if starttime == "" {
 			event.StartTime = time.Time{}
 		} else {
-			t, err := time.ParseInLocation("2006-01-02T15:04", starttime, site.APTLocation)
+			t, err := time.ParseInLocation(site.InputTimeLayout, starttime, site.APTLocation)
 			if err != nil {
 				context.FlashErrorNow(err.Error())
 				context.Response.WriteHeader(http.StatusBadRequest)
@@ -192,7 +192,7 @@ func (server *Server) EditEvent(context *Context) {
 		if endtime == "" {
 			event.EndTime = time.Time{}
 		} else {
-			t, err := time.ParseInLocation("2006-01-02T15:04", endtime, site.APTLocation)
+			t, err := time.ParseInLocation(site.InputTimeLayout, endtime, site.APTLocation)
 			if err != nil {
 				context.FlashErrorNow(err.Error())
 				context.Response.WriteHeader(http.StatusBadRequest)
@@ -205,7 +205,7 @@ func (server *Server) EditEvent(context *Context) {
 		if votingopens == "" {
 			event.VotingOpens = time.Time{}
 		} else {
-			t, err := time.ParseInLocation("2006-01-02T15:04", votingopens, site.APTLocation)
+			t, err := time.ParseInLocation(site.InputTimeLayout, votingopens, site.APTLocation)
 			if err != nil {
 				context.FlashErrorNow(err.Error())
 				context.Response.WriteHeader(http.StatusBadRequest)
@@ -218,7 +218,7 @@ func (server *Server) EditEvent(context *Context) {
 		if votingcloses == "" {
 			event.VotingCloses = time.Time{}
 		} else {
-			t, err := time.ParseInLocation("2006-01-02T15:04", votingcloses, site.APTLocation)
+			t, err := time.ParseInLocation(site.InputTimeLayout, votingcloses, site.APTLocation)
 			if err != nil {
 				context.FlashErrorNow(err.Error())
 				context.Response.WriteHeader(http.StatusBadRequest)
