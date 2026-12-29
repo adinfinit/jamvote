@@ -61,8 +61,8 @@ func (repo *Users) Create(cred *auth.Credentials, u *user.User) (user.UserID, er
 
 // ByCredentials finds user info based on credentials.
 func (repo *Users) ByCredentials(cred *auth.Credentials) (*user.User, error) {
-	if u, ok := userCache.Get("Credential_" + cred.ID); ok {
-		return u, nil
+	if id, ok := credentialCache.Get(cred.ID); ok {
+		return repo.ByID(*id)
 	}
 
 	mapping := &credentialMapping{}
@@ -73,16 +73,12 @@ func (repo *Users) ByCredentials(cred *auth.Credentials) (*user.User, error) {
 		return nil, usersError(err)
 	}
 
-	u := &user.User{}
-	u.ID = user.UserID(mapping.UserKey.ID)
-	err = repo.Client.Get(repo.Context, mapping.UserKey, u)
-
+	id := user.UserID(mapping.UserKey.ID)
+	u, err := repo.ByID(id)
 	if err == nil {
-		userCache.Set("Credential_"+cred.ID, u)
-		userCache.Set("User_"+u.ID.String(), u)
+		credentialCache.Set(cred.ID, &id)
 	}
-
-	return u, usersError(err)
+	return u, err
 }
 
 // ByID returns user by ID.
@@ -95,6 +91,9 @@ func (repo *Users) ByID(id user.UserID) (*user.User, error) {
 	u.ID = id
 	userkey := datastore.IDKey("User", int64(id), nil)
 	err := repo.Client.Get(repo.Context, userkey, u)
+	if err == nil {
+		userCache.Add("User_"+id.String(), u)
+	}
 	return u, usersError(err)
 }
 
