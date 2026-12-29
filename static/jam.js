@@ -134,11 +134,11 @@ document.addEventListener("DOMContentLoaded", function() {
 		if (!rows.length) return;
 
 		const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: "base"});
-		let active;
+		let active = table.tHead.querySelector("th[aria-sort]");
 
 		function sortBy(column) {
 			const ascending = column.getAttribute("aria-sort") === "descending";
-			if (active) active.removeAttribute("aria-sort");
+			active.removeAttribute("aria-sort");
 			active = column;
 			column.setAttribute("aria-sort", ascending ? "ascending" : "descending");
 
@@ -149,17 +149,22 @@ document.addEventListener("DOMContentLoaded", function() {
 				const label = cell && cell.colSpan === 1 ? cell.textContent.trim() : "";
 				const value = text ? label : Number(label);
 				const noncompeting = column.dataset.sort === "score" && row.hasAttribute("data-noncompeting");
-				return {row, value, noncompeting, missing: !label || Number.isNaN(value)};
+				return {row, value, noncompeting, missing: label === "" || Number.isNaN(value)};
 			});
 			entries.sort(function(a, b) {
 				// Noncompeting teams can receive votes but are outside the rankings.
 				if (a.noncompeting !== b.noncompeting) return a.noncompeting ? 1 : -1;
 				// Missing values stay last in either direction.
-				if (a.missing || b.missing) return a.missing - b.missing;
+				if (a.missing || b.missing) return Number(a.missing) - Number(b.missing);
 				const order = text ? collator.compare(a.value, b.value) : a.value - b.value;
 				return ascending ? order : -order;
 			});
-			body.replaceChildren(...entries.map(entry => entry.row));
+			entries.forEach(function({row}, index) {
+				const current = body.rows[index];
+				if (row === current) return;
+				if (body.moveBefore) body.moveBefore(row, current);
+				else body.insertBefore(row, current);
+			});
 		}
 
 		table.tHead.querySelectorAll("th").forEach(function(column) {
@@ -170,7 +175,6 @@ document.addEventListener("DOMContentLoaded", function() {
 			button.addEventListener("click", () => sortBy(column));
 			column.replaceChildren(button);
 		});
-		sortBy(table.tHead.querySelector("[data-default-sort]"));
 	});
 });
 

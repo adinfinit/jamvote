@@ -45,9 +45,9 @@
 		<table class="results-table">
 			{{ template "event-results-header" }}
 			<tbody>
-				{{ range $index, $result := .Results }}
+				{{ range .JammerResults }}
 				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}>
-					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{add 1 $index}}</span>{{end}}</td>
+					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{.Rank}}</span>{{end}}</td>
 					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
 					<td>{{.Game.Name}}</td>
 					{{ if .Ballots }}
@@ -76,9 +76,9 @@
 		<table class="results-table">
 			{{ template "event-results-header" }}
 			<tbody>
-				{{ range $index, $result := .Results }}
+				{{ range .JudgeResults }}
 				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}>
-					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{add 1 $index}}</span>{{end}}</td>
+					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{.Rank}}</span>{{end}}</td>
 					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
 					<td>{{.Game.Name}}</td>
 					{{ if .Ballots }}
@@ -112,7 +112,7 @@
 		<th style="width:5%;" data-sort="score" title="Aesthetics">Aes</th>
 		<th style="width:5%;" data-sort="score" title="Innovation">Inn</th>
 		<th style="width:5%;" data-sort="score" title="Bonus">Bon</th>
-		<th style="width:90px;" title="Overall" data-sort="score" data-default-sort>Overall</th>
+		<th style="width:90px;" title="Overall" data-sort="score" aria-sort="descending">Overall</th>
 	</tr>
 </thead>
 {{ end }}
