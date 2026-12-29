@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/adinfinit/jamvote/user"
@@ -19,12 +20,49 @@ func (repo *fakeUsers) List() ([]*user.User, error) { return repo.users, repo.er
 
 type fakeEvents struct {
 	Repo
-	saved *Team
+	saved    *Team
+	teams    []*Team
+	teamsErr error
 }
+
+func (repo *fakeEvents) Teams(EventID) ([]*Team, error) { return repo.teams, repo.teamsErr }
 
 func (repo *fakeEvents) UpdateTeam(_ EventID, team *Team) error {
 	repo.saved = team
 	return nil
+}
+
+func TestLinkingShowsApprovedJammersWithoutTeams(t *testing.T) {
+	users := &fakeUsers{users: []*user.User{
+		{ID: 1, Name: "Alex"}, {ID: 2, Name: "Alex"}, {ID: 3, Name: "Sam"},
+	}}
+	for _, test := range []struct {
+		name    string
+		members []Member
+		err     error
+		show    bool
+	}{
+		{"same name", []Member{{1, "Alex"}}, nil, true},
+		{"all linked", []Member{{1, "Alex"}, {2, "Alex"}}, nil, false},
+		{"teams unavailable", nil, errors.New("unavailable"), false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, w := newTestContext(t, &user.User{ID: 9, Admin: true}, "GET", "")
+			context.Event = &Event{ID: "x", Jammers: []user.UserID{1, 2}}
+			context.Data["Event"] = context.Event
+			context.Users = users
+			context.Events = &fakeEvents{teams: []*Team{{Members: test.members}}, teamsErr: test.err}
+			(&Server{}).Linking(context)
+
+			body := w.Body.String()
+			if strings.Contains(body, `href="/user/2"`) != test.show {
+				t.Errorf("expected teamless jammer to be shown: %v", test.show)
+			}
+			if strings.Contains(body, `href="/user/1"`) || strings.Contains(body, `href="/user/3"`) {
+				t.Error("listed a team member or an unapproved user")
+			}
+		})
+	}
 }
 
 // editTeam submits the team edit form and returns the saved team, or nil when it wasn't saved.

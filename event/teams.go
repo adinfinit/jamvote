@@ -326,7 +326,7 @@ func (server *Server) Teams(context *Context) {
 	context.Render("event-teams")
 }
 
-// Linking displays information about users who have not been linked to their users.
+// Linking shows missing links between team members and approved jammers.
 func (server *Server) Linking(context *Context) {
 	if !context.CurrentUser.IsAdmin() {
 		context.FlashError("Must be admin to view linking information.")
@@ -334,14 +334,14 @@ func (server *Server) Linking(context *Context) {
 		return
 	}
 
-	users, err := context.Users.List()
-	if err != nil {
-		context.FlashErrorNow(fmt.Sprintf("Unable to get users: %v", err))
+	users, usersErr := context.Users.List()
+	if usersErr != nil {
+		context.FlashErrorNow(fmt.Sprintf("Unable to get users: %v", usersErr))
 	}
 
-	teams, err := context.Events.Teams(context.Event.ID)
-	if err != nil {
-		context.FlashErrorNow(fmt.Sprintf("Unable to get teams: %v", err))
+	teams, teamsErr := context.Events.Teams(context.Event.ID)
+	if teamsErr != nil {
+		context.FlashErrorNow(fmt.Sprintf("Unable to get teams: %v", teamsErr))
 	}
 
 	sort.Slice(teams, func(i, k int) bool {
@@ -361,12 +361,17 @@ func (server *Server) Linking(context *Context) {
 	}
 
 	var linking []Linking
+	withoutTeam := make(map[user.UserID]bool)
+	for _, id := range context.Event.Jammers {
+		withoutTeam[id] = true
+	}
 
 	for _, team := range teams {
 		link := Linking{}
 		link.Team = team
 		for _, member := range team.Members {
 			if member.ID != 0 {
+				delete(withoutTeam, member.ID)
 				user, ok := findUserByID(users, member.ID)
 				if ok && !context.Event.HasJammer(user) {
 					link.Unapproved = append(link.Unapproved, user)
@@ -390,6 +395,15 @@ func (server *Server) Linking(context *Context) {
 	}
 
 	context.Data["Linking"] = linking
+	if usersErr == nil && teamsErr == nil {
+		var jammers []*user.User
+		for _, u := range users {
+			if withoutTeam[u.ID] {
+				jammers = append(jammers, u)
+			}
+		}
+		context.Data["JammersWithoutTeam"] = jammers
+	}
 
 	context.Render("event-linking")
 }
