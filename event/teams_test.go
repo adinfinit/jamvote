@@ -84,3 +84,36 @@ func TestEditTeamWithoutUsers(t *testing.T) {
 		t.Errorf("team was saved with members %v", saved.Members)
 	}
 }
+
+func TestEditTeamVotingMembers(t *testing.T) {
+	users := &fakeUsers{users: []*user.User{{ID: 1, Name: "Alex"}, {ID: 2, Name: "Sam"}}}
+	members := []Member{{1, "Alex"}, {2, "Sam"}}
+
+	team := editTeam(t, &Event{ID: "x"}, &Team{Members: members}, users, users.users[0], "Alex")
+	if team.IsOwnVote(2) {
+		t.Error("left before voting, but the vote is not counted")
+	}
+
+	team = editTeam(t, &Event{ID: "x", Voting: true}, &Team{Members: members}, users, users.users[0], "Alex")
+	if !team.IsOwnVote(1) || !team.IsOwnVote(2) {
+		t.Error("left during voting, but the vote is counted")
+	}
+
+	team = editTeam(t, &Event{ID: "x", Voting: true}, team, users, users.users[0], "Alex")
+	if !team.IsOwnVote(2) {
+		t.Error("voting member was lost by a later edit")
+	}
+
+	// Adding and removing someone must not discard their vote.
+	for _, members := range [][]Member{{{1, "Alex"}}, {{0, "Unlinked"}}} {
+		event, admin := &Event{ID: "x", Voting: true}, &user.User{ID: 9, Admin: true}
+		team = editTeam(t, event, &Team{Members: members}, users, admin, "Alex", "Sam")
+		if !team.IsOwnVote(2) {
+			t.Error("current member's vote is counted")
+		}
+		team = editTeam(t, event, team, users, admin, "Alex")
+		if team.IsOwnVote(2) {
+			t.Error("vote was discarded by adding and removing the voter")
+		}
+	}
+}

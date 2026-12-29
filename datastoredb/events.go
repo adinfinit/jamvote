@@ -246,7 +246,7 @@ func createTeamResults(teams []*event.Team, ballots []*event.Ballot) []*event.Te
 
 	for _, ballot := range ballots {
 		res := cross[ballot.Team]
-		if res.Team.HasMemberID(ballot.Voter) {
+		if res.Team.IsOwnVote(ballot.Voter) {
 			res.MemberBallots = append(res.MemberBallots, ballot)
 			continue
 		}
@@ -379,7 +379,7 @@ func (repo *Events) CreateIncompleteBallots(eventid event.EventID, userid user.U
 			if teamresult.HasReviewer(userid) {
 				continue
 			}
-			if teamresult.HasMemberID(userid) {
+			if teamresult.IsOwnVote(userid) {
 				continue
 			}
 			if !teamresult.HasSubmitted() {

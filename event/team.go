@@ -3,6 +3,7 @@ package event
 import (
 	"errors"
 	"net/url"
+	"slices"
 	"strconv"
 
 	"github.com/adinfinit/jamvote/internal/natsort"
@@ -44,7 +45,10 @@ type Team struct {
 
 	Name    string
 	Members []Member
-	Game    Game `datastore:",noindex"`
+	// VotingMembers were on the team when voting started.
+	// It's empty when the team hasn't been edited since.
+	VotingMembers []user.UserID `datastore:",noindex"`
+	Game          Game          `datastore:",noindex"`
 }
 
 // Member is a team member. There may not be a registered user.
@@ -141,6 +145,30 @@ func (team *Team) HasMemberID(userid user.UserID) bool {
 		}
 	}
 	return false
+}
+
+// IsOwnVote checks whether a vote from the user would be for their own team.
+// Leaving the team during voting doesn't make the vote count.
+func (team *Team) IsOwnVote(userid user.UserID) bool {
+	return team.HasMemberID(userid) || slices.Contains(team.VotingMembers, userid)
+}
+
+// updateVotingMembers sets voting members based on the team before the edit.
+//
+// Only the first edit during voting records them. Otherwise a team could
+// discard someone's vote by adding them to the team and removing them again.
+func (team *Team) updateVotingMembers(before *Team, voting bool) {
+	if !voting {
+		team.VotingMembers = nil
+		return
+	}
+	team.VotingMembers = slices.Clone(before.VotingMembers)
+	if len(team.VotingMembers) == 0 {
+		// Includes zero IDs, so that a team without linked members is also recorded.
+		for _, member := range before.Members {
+			team.VotingMembers = append(team.VotingMembers, member.ID)
+		}
+	}
 }
 
 // HasSubmitted checks whether team has all information necessary.

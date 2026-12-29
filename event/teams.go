@@ -201,6 +201,7 @@ func (server *Server) EditTeam(context *Context) {
 		team := server.parseTeamForm(context, users, context.Team.Members)
 		team.EventID = context.Team.EventID
 		team.ID = context.Team.ID
+		team.updateVotingMembers(context.Team, context.Event.Voting)
 		context.Data["Team"] = team
 		if usersErr != nil {
 			// Without users all the members would become unlinked.
@@ -281,7 +282,7 @@ func (server *Server) Team(context *Context) {
 			if context.CurrentUser != nil && ballot.Voter == context.CurrentUser.ID {
 				context.Data["CurrentUserBallot"] = ballot
 			}
-			aspectsInfo.Add(&ballot.Aspects, context.Team.HasMemberID(ballot.Voter))
+			aspectsInfo.Add(&ballot.Aspects, context.Team.IsOwnVote(ballot.Voter))
 		}
 		context.Data["Aspects"] = AspectDescriptionsWithOverall
 		context.Data["AspectsInfo"] = &aspectsInfo
