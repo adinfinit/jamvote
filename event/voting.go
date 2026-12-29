@@ -227,6 +227,24 @@ func (server *Server) Vote(context *Context) {
 	context.Render("event-vote")
 }
 
+// sortByRank sorts results by overall score, with noncompeting teams last.
+// Ties are ordered by name and ID, so that every page shows the same order.
+func sortByRank(results []*TeamResult) {
+	sort.Slice(results, func(i, k int) bool {
+		a, b := results[i], results[k]
+		if a.Team.Game.Noncompeting != b.Team.Game.Noncompeting {
+			return !a.Team.Game.Noncompeting
+		}
+		if a.Average.Overall.Score != b.Average.Overall.Score {
+			return a.Average.Overall.Score > b.Average.Overall.Score
+		}
+		if a.Team.Name != b.Team.Name {
+			return a.Team.Less(b.Team)
+		}
+		return a.Team.ID < b.Team.ID
+	})
+}
+
 // Reveal handles page for revealing the final result.
 func (server *Server) Reveal(context *Context) {
 	if !context.Event.Voting {
@@ -261,9 +279,7 @@ func (server *Server) Reveal(context *Context) {
 		results = xs
 	}
 
-	sort.Slice(results, func(i, k int) bool {
-		return results[i].Average.Overall.Score > results[k].Average.Overall.Score
-	})
+	sortByRank(results)
 
 	if len(results) > 5 {
 		results = results[:5]
@@ -294,13 +310,7 @@ func (server *Server) Results(context *Context) {
 		context.FlashErrorNow(err.Error())
 	}
 
-	sort.Slice(results, func(i, k int) bool {
-		a, b := results[i], results[k]
-		if a.Team.Game.Noncompeting != b.Team.Game.Noncompeting {
-			return !a.Team.Game.Noncompeting
-		}
-		return a.Average.Overall.Score > b.Average.Overall.Score
-	})
+	sortByRank(results)
 
 	context.Data["Results"] = results
 	context.Render("event-results")
