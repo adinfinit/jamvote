@@ -3,6 +3,7 @@ package event
 import (
 	"fmt"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 
@@ -19,6 +20,45 @@ func findUserByName(users []*user.User, name string) (*user.User, bool) {
 	return nil, false
 }
 
+// linkMember finds the user that a member name in a team form refers to.
+//
+// Names are not unique. Members who were already on the team keep their user,
+// then the current user is preferred. Otherwise the name must match only one
+// user, ambiguous tells when it matches more.
+func linkMember(users []*user.User, current []Member, currentUser *user.User, name string) (match *user.User, ambiguous bool) {
+	var matches []*user.User
+	for _, u := range users {
+		if strings.EqualFold(u.Name, name) {
+			matches = append(matches, u)
+		}
+	}
+
+	for _, member := range current {
+		if u, ok := findUserByID(matches, member.ID); ok {
+			return u, false
+		}
+	}
+	// The user may have changed their name since the form was opened.
+	for _, member := range current {
+		if strings.EqualFold(member.Name, name) {
+			if u, ok := findUserByID(users, member.ID); ok {
+				return u, false
+			}
+		}
+	}
+
+	if currentUser != nil {
+		if u, ok := findUserByID(matches, currentUser.ID); ok {
+			return u, false
+		}
+	}
+
+	if len(matches) == 1 {
+		return matches[0], false
+	}
+	return nil, len(matches) > 1
+}
+
 // findUserByID finds a user by ID from users.
 func findUserByID(users []*user.User, id user.UserID) (*user.User, bool) {
 	for _, user := range users {
@@ -29,8 +69,8 @@ func findUserByID(users []*user.User, id user.UserID) (*user.User, bool) {
 	return nil, false
 }
 
-// parseTeamForm parses edited team page.
-func (server *Server) parseTeamForm(context *Context, users []*user.User) *Team {
+// parseTeamForm parses edited team page. current contains members before the edit.
+func (server *Server) parseTeamForm(context *Context, users []*user.User, current []Member) *Team {
 	team := &Team{}
 	team.Name = context.FormValue("Team.Name")
 
@@ -44,8 +84,15 @@ func (server *Server) parseTeamForm(context *Context, users []*user.User) *Team 
 
 	team.Members = nil
 	for _, memberName := range memberNames {
-		user, ok := findUserByName(users, memberName)
-		if !ok {
+		// Two members can have the same name, don't link both to the same user.
+		remaining := slices.DeleteFunc(slices.Clone(current), func(m Member) bool {
+			return m.ID == 0 || team.HasMemberID(m.ID)
+		})
+		user, ambiguous := linkMember(users, remaining, context.CurrentUser, memberName)
+		if ambiguous {
+			context.FlashError(fmt.Sprintf("Several users are named %q, so the member was not linked to a user.", memberName))
+		}
+		if user == nil {
 			team.Members = append(team.Members, Member{
 				ID:   0,
 				Name: memberName,
@@ -85,9 +132,9 @@ func (server *Server) CreateTeam(context *Context) {
 		return
 	}
 
-	users, err := context.Users.List()
-	if err != nil {
-		context.FlashErrorNow(fmt.Sprintf("Unable to get list of users: %v", err))
+	users, usersErr := context.Users.List()
+	if usersErr != nil {
+		context.FlashErrorNow(fmt.Sprintf("Unable to get list of users: %v", usersErr))
 	}
 	context.Data["Users"] = users
 	context.Data["Team"] = &Team{}
@@ -100,8 +147,14 @@ func (server *Server) CreateTeam(context *Context) {
 			return
 		}
 
-		team := server.parseTeamForm(context, users)
+		team := server.parseTeamForm(context, users, nil)
 		context.Data["Team"] = team
+		if usersErr != nil {
+			// Without users the members would be saved unlinked.
+			context.Response.WriteHeader(http.StatusInternalServerError)
+			context.Render("event-team-create")
+			return
+		}
 		if err := team.Verify(); err != nil {
 			context.FlashErrorNow(err.Error())
 			context.Response.WriteHeader(http.StatusBadRequest)
@@ -131,9 +184,9 @@ func (server *Server) EditTeam(context *Context) {
 		return
 	}
 
-	users, err := context.Users.List()
-	if err != nil {
-		context.FlashErrorNow(fmt.Sprintf("Unable to get list of users: %v", err))
+	users, usersErr := context.Users.List()
+	if usersErr != nil {
+		context.FlashErrorNow(fmt.Sprintf("Unable to get list of users: %v", usersErr))
 	}
 	context.Data["Users"] = users
 
@@ -145,10 +198,16 @@ func (server *Server) EditTeam(context *Context) {
 			return
 		}
 
-		team := server.parseTeamForm(context, users)
+		team := server.parseTeamForm(context, users, context.Team.Members)
 		team.EventID = context.Team.EventID
 		team.ID = context.Team.ID
 		context.Data["Team"] = team
+		if usersErr != nil {
+			// Without users all the members would become unlinked.
+			context.Response.WriteHeader(http.StatusInternalServerError)
+			context.Render("event-team-edit")
+			return
+		}
 
 		if err := team.Verify(); err != nil {
 			context.FlashErrorNow(err.Error())
