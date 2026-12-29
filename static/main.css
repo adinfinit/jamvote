@@ -2014,10 +2014,11 @@ dt {
   flex: 1;
   min-width: 20rem;
   align-self: flex-start;
+  overflow-wrap: break-word;
 }
 
 .team-scores {
-  align-self: flex-end;
+  align-self: flex-start;
 
 	& .grid-3 {
 	  display: grid;
