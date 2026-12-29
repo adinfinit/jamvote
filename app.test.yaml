@@ -1,5 +1,5 @@
 service: test
-runtime: go125
+runtime: go127
 env_variables:
   DOMAIN: "https://test.jamvote.ee"
   GOOGLE_CLOUD_DATASTORE_NAME: "test"

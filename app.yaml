@@ -1,4 +1,4 @@
-runtime: go125
+runtime: go127
 env_variables:
   DOMAIN: "https://jamvote.ee"
   REDIRECT_FROM: "vote.aptgg.ee"
