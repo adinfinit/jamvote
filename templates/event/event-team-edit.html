@@ -83,7 +83,9 @@
 	<div class="titlemenu mb-16">
 		<h1>Team: {{.Team.Name}}</h1>
 		{{ if .CanDeleteTeam }}
-		<a class="btn btn-danger btn-sm" href="{{.Event.Path "team" .Team.ID "delete"}}" onclick="return confirm('Are you sure?\nThis cannot be reversed.')">Delete</a>
+		<form method="POST" action="{{.Event.Path "team" .Team.ID "delete"}}" onsubmit="return confirm('Are you sure?\nThis cannot be reversed.')">
+			<button type="submit" class="btn btn-danger btn-sm">Delete</button>
+		</form>
 		{{ end }}
 	</div>
 

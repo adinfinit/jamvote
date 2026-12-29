@@ -28,7 +28,7 @@ func (server *Server) Register(router *http.ServeMux) {
 	router.HandleFunc("/event/{eventid}/edit", server.Handler(server.EditEvent))
 	router.HandleFunc("/event/{eventid}/jammers", server.Handler(server.Jammers))
 	router.HandleFunc("/event/{eventid}/linking", server.Handler(server.Linking))
-	router.HandleFunc("/event/{eventid}/linking-approve-all", server.Handler(server.LinkingApproveAll))
+	router.HandleFunc("POST /event/{eventid}/linking-approve-all", server.Handler(server.LinkingApproveAll))
 	router.HandleFunc("/event/{eventid}/teams", server.Handler(server.Teams))
 	router.HandleFunc("/event/{eventid}/voting", server.Handler(server.Voting))
 	router.HandleFunc("/event/{eventid}/fill-queue", server.Handler(server.FillQueue))
@@ -41,7 +41,7 @@ func (server *Server) Register(router *http.ServeMux) {
 	router.HandleFunc("/event/{eventid}/team/create", server.Handler(server.CreateTeam))
 	router.HandleFunc("/event/{eventid}/team/{teamid}", server.Handler(server.Team))
 	router.HandleFunc("/event/{eventid}/team/{teamid}/edit", server.Handler(server.EditTeam))
-	router.HandleFunc("/event/{eventid}/team/{teamid}/delete", server.Handler(server.DeleteTeam))
+	router.HandleFunc("POST /event/{eventid}/team/{teamid}/delete", server.Handler(server.DeleteTeam))
 	router.HandleFunc("/event/{eventid}/vote/{teamid}", server.Handler(server.Vote))
 }
 

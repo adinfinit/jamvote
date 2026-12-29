@@ -4,7 +4,9 @@
 <section>
 	<div class="section-header">
 		<h1>Member Linking</h1>
-		<a href="{{$event.Path "linking-approve-all"}}" class="btn btn-primary">Approve All</a>
+		<form method="POST" action="{{$event.Path "linking-approve-all"}}">
+			<button type="submit" class="btn btn-primary">Approve All</button>
+		</form>
 	</div>
 
 	<p class="text-muted mb-24">Teams can add members before those members have signed in, which means their accounts may not be linked to their team yet. Members also need to be approved for the event before they can vote.</p>

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 
 	"cloud.google.com/go/datastore"
 	secretmanager "cloud.google.com/go/secretmanager/apiv1"
@@ -44,12 +45,13 @@ func main() {
 
 	router := http.NewServeMux()
 
-	sessionsStore := newCookieSessionStore(logger, os.Getenv("COOKIESTORE_SECRET"))
-
 	domain := os.Getenv("DOMAIN")
 	if domain == "" {
 		domain = "http://localhost:8080"
 	}
+
+	secureCookies := strings.HasPrefix(domain, "https://")
+	sessionsStore := newCookieSessionStore(logger, os.Getenv("COOKIESTORE_SECRET"), secureCookies)
 
 	oauthConfig := loadOAuthConfig(logger, domain+"/auth/callback")
 
@@ -101,7 +103,8 @@ func main() {
 	profiles.Register(router)
 
 	redirectFrom := os.Getenv("REDIRECT_FROM")
-	http.Handle("/", domainRedirect(redirectFrom, domain, router))
+	protected := http.NewCrossOriginProtection().Handler(router)
+	http.Handle("/", domainRedirect(redirectFrom, domain, protected))
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -180,7 +183,7 @@ func domainRedirect(redirectFrom, domain string, next http.Handler) http.Handler
 	})
 }
 
-func newCookieSessionStore(logger *slog.Logger, secretString string) sessions.Store {
+func newCookieSessionStore(logger *slog.Logger, secretString string, secure bool) sessions.Store {
 	secret := []byte(secretString)
 	if len(secret) == 0 {
 		logger.Warn("cookie secret missing, generating random secret")
@@ -196,6 +199,8 @@ func newCookieSessionStore(logger *slog.Logger, secretString string) sessions.St
 	cookieStore.Options = &sessions.Options{
 		Path:     "/",
 		HttpOnly: true,
+		Secure:   secure,
+		SameSite: http.SameSiteLaxMode, // Lax, because the OAuth callback comes from another site
 	}
 
 	return cookieStore
