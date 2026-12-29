@@ -95,9 +95,12 @@ func AverageScores(ballots []*Ballot, event *Event) (final, jammers, judges Aspe
 		judges.Scale(1 / judgeCount)
 	}
 
-	if event.JudgePercentage == 0 {
-		final = jammers
-		return
+	// Without votes from one of the groups there is nothing to weigh against.
+	if judgeCount == 0 {
+		return jammers, jammers, judges
+	}
+	if jammerCount == 0 {
+		return judges, jammers, judges
 	}
 
 	p := event.JudgePercentage / 100

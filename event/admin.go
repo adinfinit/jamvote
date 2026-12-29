@@ -12,6 +12,18 @@ import (
 	"github.com/adinfinit/jamvote/user"
 )
 
+// parsePercentage parses a percentage from a form value. Empty means 0.
+func parsePercentage(s string) (float64, error) {
+	if s == "" {
+		return 0, nil
+	}
+	p, err := strconv.ParseFloat(s, 64)
+	if err != nil || !(0 <= p && p <= 100) {
+		return 0, fmt.Errorf("invalid percentage %q, must be between 0 and 100", s)
+	}
+	return p, nil
+}
+
 // CreateEvent handles page for creating a new event.
 func (server *Server) CreateEvent(context *Context) {
 	if !context.CurrentUser.IsAdmin() {
@@ -33,19 +45,11 @@ func (server *Server) CreateEvent(context *Context) {
 		slug := context.FormValue("slug")
 		info := context.FormValue("info")
 
-		var judgePercentage float64
-		var err error
-
-		if context.FormValue("judgePercentage") == "" {
-			judgePercentage = 0
-		} else {
-			judgePercentage, err = strconv.ParseFloat(context.FormValue("judgePercentage"), 64)
-		}
-
+		judgePercentage, err := parsePercentage(context.FormValue("judgePercentage"))
 		if err != nil {
 			context.FlashErrorNow(err.Error())
 			context.Response.WriteHeader(http.StatusBadRequest)
-			context.Render("event-edit")
+			context.Render("event-create")
 			return
 		}
 
@@ -143,14 +147,7 @@ func (server *Server) EditEvent(context *Context) {
 
 		theme := context.FormValue("theme")
 
-		var judgePercentage float64
-		var err error
-		if context.FormValue("judgePercentage") == "" {
-			judgePercentage = 0
-		} else {
-			judgePercentage, err = strconv.ParseFloat(context.FormValue("judgePercentage"), 64)
-		}
-
+		judgePercentage, err := parsePercentage(context.FormValue("judgePercentage"))
 		if err != nil {
 			context.FlashErrorNow(err.Error())
 			context.Response.WriteHeader(http.StatusBadRequest)
