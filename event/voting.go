@@ -281,39 +281,7 @@ func (server *Server) Results(context *Context) {
 	})
 
 	context.Data["Results"] = results
-	if context.Event.JudgesExist() {
-		context.Data["JammerResults"] = resultsByScore(results, func(r *TeamResult) float64 {
-			return r.JammerAverage.Overall.Score
-		})
-		context.Data["JudgeResults"] = resultsByScore(results, func(r *TeamResult) float64 {
-			return r.JudgeAverage.Overall.Score
-		})
-	}
 	context.Render("event-results")
-}
-
-type rankedResult struct {
-	*TeamResult
-	Rank int
-}
-
-// Each voting breakdown starts in its own score order, with the combined ranks.
-func resultsByScore(results []*TeamResult, score func(*TeamResult) float64) []rankedResult {
-	rows := make([]rankedResult, len(results))
-	for i, result := range results {
-		rows[i] = rankedResult{result, i + 1}
-	}
-	sort.SliceStable(rows, func(i, j int) bool {
-		a, b := rows[i], rows[j]
-		if a.Game.Noncompeting != b.Game.Noncompeting {
-			return !a.Game.Noncompeting
-		}
-		if len(a.Ballots) == 0 || len(b.Ballots) == 0 {
-			return len(a.Ballots) > 0
-		}
-		return score(a.TeamResult) > score(b.TeamResult)
-	})
-	return rows
 }
 
 // Progress displays page for voting progress.
