@@ -2206,6 +2206,12 @@ dt {
   gap: 24px;
 }
 
+/* Break long words, otherwise they make their column wider than the others. */
+.grid-2 > *, .grid-3 > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 /* --- Responsive: Tablet (≤1024px) --- */
 @media (max-width: 1024px) {
   .grid-3 { grid-template-columns: repeat(2, 1fr); }
