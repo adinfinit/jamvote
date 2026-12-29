@@ -869,6 +869,13 @@ tbody td {
   }
 }
 
+/* Team and game names. Unlike break-word, anywhere also lets the column shrink. */
+.cell-name {
+  min-width: 7rem;
+
+  &, & a { overflow-wrap: anywhere; }
+}
+
 tbody tr:last-child td {
   border-bottom: none;
 }

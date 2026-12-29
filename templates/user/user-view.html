@@ -51,8 +51,8 @@
 					{{ range .Teams }}
 					<tr>
 						<td><a href="{{.Event.Path}}" title="{{.Event.Name}}">{{ .Event.Name }}</a></td>
-						<td><a href="{{.Event.Path "team" .Team.ID }}" title="{{.Name}}">{{ .Name }}</a></td>
-						<td><strong title="{{.Game.Name}}">{{ .Game.Name }}</strong></td>
+						<td class="cell-name"><a href="{{.Event.Path "team" .Team.ID }}" title="{{.Name}}">{{ .Name }}</a></td>
+						<td class="cell-name"><strong title="{{.Game.Name}}">{{ .Game.Name }}</strong></td>
 					</tr>
 					{{ end }}
 				</tbody>

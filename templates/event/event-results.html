@@ -16,8 +16,8 @@
 				{{ range $index, $result := .Results }}
 				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}{{if and (.IsCompeting) (lt $index 3)}} class="rank-{{add 1 $index}}"{{end}}>
 					<td>{{if not .IsCompeting}}<span title="{{if .Game.Noncompeting}}Noncompeting{{else}}Not submitted{{end}}" class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge {{if eq $index 0}}rank-1-badge{{else if eq $index 1}}rank-2-badge{{else if eq $index 2}}rank-3-badge{{else}}rank-default-badge{{end}}">{{add 1 $index}}</span>{{end}}</td>
-					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
-					<td>{{.Game.Name}}</td>
+					<td class="cell-name"><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
+					<td class="cell-name">{{.Game.Name}}</td>
 					{{ if .Ballots }}
 					<td><span class="score-num">{{printf "%.3f" .Average.Theme.Score}}</span></td>
 					<td><span class="score-num">{{printf "%.3f" .Average.Enjoyment.Score}}</span></td>
@@ -48,8 +48,8 @@
 				{{ range $index, $result := .Results }}
 				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}>
 					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{add 1 $index}}</span>{{end}}</td>
-					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
-					<td>{{.Game.Name}}</td>
+					<td class="cell-name"><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
+					<td class="cell-name">{{.Game.Name}}</td>
 					{{ if .Ballots }}
 					<td><span class="score-num">{{printf "%.3f" .JammerAverage.Theme.Score}}</span></td>
 					<td><span class="score-num">{{printf "%.3f" .JammerAverage.Enjoyment.Score}}</span></td>
@@ -79,8 +79,8 @@
 				{{ range $index, $result := .Results }}
 				<tr{{if .Game.Noncompeting}} data-noncompeting{{end}}>
 					<td>{{if not .IsCompeting}}<span class="rank-badge rank-default-badge">{{if .Game.Noncompeting}}NC{{else}}&mdash;{{end}}</span>{{else}}<span class="rank-badge rank-default-badge">{{add 1 $index}}</span>{{end}}</td>
-					<td><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
-					<td>{{.Game.Name}}</td>
+					<td class="cell-name"><strong><a href="{{ $event.Path "team" .Team.ID }}">{{.Name}}</a></strong></td>
+					<td class="cell-name">{{.Game.Name}}</td>
 					{{ if .Ballots }}
 					<td><span class="score-num">{{printf "%.3f" .JudgeAverage.Theme.Score}}</span></td>
 					<td><span class="score-num">{{printf "%.3f" .JudgeAverage.Enjoyment.Score}}</span></td>

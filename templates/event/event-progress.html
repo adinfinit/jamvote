@@ -25,8 +25,8 @@
 				{{ range .Progress }}
 				{{ if .HasSubmitted }}
 				<tr>
-					<td><a href="{{$event.Path "team" .ID}}" title="{{.Name}}">{{ .Name }}</a></td>
-					<td><strong title="{{.Game.Name}}">{{ .Game.Name }}</strong></td>
+					<td class="cell-name"><a href="{{$event.Path "team" .ID}}" title="{{.Name}}">{{ .Name }}</a></td>
+					<td class="cell-name"><strong title="{{.Game.Name}}">{{ .Game.Name }}</strong></td>
 					<td class="progress">
 						<div class="pending" style="width: {{ mul 100 (div .Pending Data.VoteMax) }}%"></div>
 						<div class="complete" style="width: {{ mul 100 (div .Complete Data.VoteMax) }}%"></div>
@@ -36,8 +36,8 @@
 				</tr>
 				{{ else }}
 				<tr class="not-submitted">
-					<td><a href="{{$event.Path "team" .ID}}" title="{{.Name}}">{{ .Name }}</a></td>
-					<td><strong title="{{.Game.Name}}">{{ .Game.Name }}</strong></td>
+					<td class="cell-name"><a href="{{$event.Path "team" .ID}}" title="{{.Name}}">{{ .Name }}</a></td>
+					<td class="cell-name"><strong title="{{.Game.Name}}">{{ .Game.Name }}</strong></td>
 					<td>Not submitted</td>
 				</tr>
 				{{ end }}
