@@ -157,6 +157,8 @@ type idTokenClaims struct {
 	Sub   string `json:"sub"`
 	Email string `json:"email"`
 	Name  string `json:"name"`
+
+	EmailVerified bool `json:"email_verified"`
 }
 
 // Callback is called after a login event.
@@ -275,6 +277,7 @@ func generateState() (string, error) {
 }
 
 // parseIDToken extracts claims from a JWT id_token by base64-decoding the payload segment.
+// The email is left empty unless it's verified, because it's used to find existing accounts.
 func parseIDToken(idToken string) (*idTokenClaims, error) {
 	parts := strings.Split(idToken, ".")
 	if len(parts) < 2 {
@@ -289,6 +292,9 @@ func parseIDToken(idToken string) (*idTokenClaims, error) {
 	claims := &idTokenClaims{}
 	if err := json.Unmarshal(payload, claims); err != nil {
 		return nil, err
+	}
+	if !claims.EmailVerified {
+		claims.Email = ""
 	}
 	return claims, nil
 }
