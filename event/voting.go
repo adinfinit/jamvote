@@ -2,6 +2,7 @@ package event
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 	"sort"
 	"strconv"
@@ -102,6 +103,16 @@ func (server *Server) Voting(context *Context) {
 	context.Render("event-voting")
 }
 
+// parseScore parses a score from a form value.
+// NaN needs an explicit check, because clamping doesn't change it.
+func parseScore(s string) (float64, error) {
+	score, err := strconv.ParseFloat(s, 64)
+	if err != nil || math.IsNaN(score) {
+		return 0, fmt.Errorf("invalid number %q", s)
+	}
+	return score, nil
+}
+
 // Vote handles page for casting a ballot.
 func (server *Server) Vote(context *Context) {
 	if context.CurrentUser == nil {
@@ -173,14 +184,16 @@ func (server *Server) Vote(context *Context) {
 		ballot.Voter = context.CurrentUser.ID
 		ballot.Team = context.Team.ID
 
+		valid := true
 		readAspect := func(target *Aspect, name string) {
 			target.Comment = context.FormValue(name + ".Comment")
-			scorestr := context.FormValue(name + ".Score")
-			if val, err := strconv.ParseFloat(scorestr, 64); err == nil {
-				target.Score = val
-			} else {
-				context.FlashError(name + " value had error: " + err.Error())
+			score, err := parseScore(context.FormValue(name + ".Score"))
+			if err != nil {
+				context.FlashErrorNow(name + " score: " + err.Error())
+				valid = false
+				return
 			}
+			target.Score = score
 		}
 
 		readAspect(&ballot.Theme, "Theme")
@@ -188,6 +201,12 @@ func (server *Server) Vote(context *Context) {
 		readAspect(&ballot.Aesthetics, "Aesthetics")
 		readAspect(&ballot.Innovation, "Innovation")
 		readAspect(&ballot.Bonus, "Bonus")
+
+		if !valid {
+			context.Response.WriteHeader(http.StatusBadRequest)
+			context.Render("event-vote")
+			return
+		}
 
 		ballot.Aspects.EnsureRange()
 		ballot.Aspects.UpdateTotal()
