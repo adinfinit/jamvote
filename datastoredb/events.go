@@ -328,6 +328,9 @@ func (repo *Events) CreateIncompleteBallots(eventid event.EventID, userid user.U
 
 	//TODO: extract transaction from here
 	_, txErr := repo.Client.RunInTransaction(repo.Context, func(tx *datastore.Transaction) error {
+		// The transaction may be retried, drop results from the previous attempt.
+		complete, incomplete = nil, nil
+
 		eventkey := newEventKey(eventid)
 
 		ballots, err := repo.allBallots(eventkey, tx)
