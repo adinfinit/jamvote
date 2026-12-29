@@ -30,11 +30,6 @@ func newEventKey(eventid event.EventID) *datastore.Key {
 	return datastore.NameKey("Event", string(eventid), nil)
 }
 
-// newTeamKey returns event key associated with event and teamid.
-func newTeamKey(eventkey *datastore.Key, teamid event.TeamID) *datastore.Key {
-	return datastore.IDKey("Team", int64(teamid), eventkey)
-}
-
 // newBallotKey returns event key associated with event, voter and team.
 func newBallotKey(eventkey *datastore.Key, voter user.UserID, votingFor event.TeamID) *datastore.Key {
 	id := fmt.Sprintf("%v-%v", voter, votingFor)
@@ -195,24 +190,6 @@ func (repo *Events) allTeams(eventkey *datastore.Key, tx *datastore.Transaction)
 	return teams, err
 }
 
-// someTeams retrieves all teams specified in the teamids.
-func (repo *Events) someTeams(eventkey *datastore.Key, teamids []event.TeamID) ([]*event.Team, error) {
-	var keys []*datastore.Key
-	var teams []*event.Team
-	for _, teamid := range teamids {
-		keys = append(keys, newTeamKey(eventkey, teamid))
-		teams = append(teams, &event.Team{})
-	}
-
-	err := repo.Client.GetMulti(repo.Context, keys, teams)
-	for i, team := range teams {
-		team.EventID = event.EventID(eventkey.Name)
-		team.ID = event.TeamID(keys[i].ID)
-	}
-
-	return teams, err
-}
-
 // allBallots returns all event ballots.
 // If tx is non-nil, the query runs inside that transaction.
 func (repo *Events) allBallots(eventkey *datastore.Key, tx *datastore.Transaction) ([]*event.Ballot, error) {
@@ -315,6 +292,17 @@ func findTeam(teams []*event.Team, id event.TeamID) *event.Team {
 	return nil
 }
 
+// withExistingTeams returns the ballots whose team hasn't been deleted.
+func withExistingTeams(teams []*event.Team, ballots []*event.Ballot) []*event.Ballot {
+	var result []*event.Ballot
+	for _, ballot := range ballots {
+		if findTeam(teams, ballot.Team) != nil {
+			result = append(result, ballot)
+		}
+	}
+	return result
+}
+
 // Teams returns all teams in an event.
 func (repo *Events) Teams(eventid event.EventID) ([]*event.Team, error) {
 	eventkey := newEventKey(eventid)
@@ -342,6 +330,8 @@ func (repo *Events) CreateIncompleteBallots(eventid event.EventID, userid user.U
 		if err != nil {
 			return err
 		}
+
+		ballots = withExistingTeams(teams, ballots)
 
 		for _, ballot := range ballots {
 			if ballot.Voter == userid {
@@ -448,15 +438,11 @@ func (repo *Events) UserBallots(eventid event.EventID, userid user.UserID) ([]*e
 		return nil, eventsError(err)
 	}
 
-	teamids := []event.TeamID{}
-	for _, ballot := range ballots {
-		teamids = append(teamids, ballot.Team)
-	}
-
-	teams, err := repo.someTeams(eventkey, teamids)
+	teams, err := repo.allTeams(eventkey, nil)
 	if err != nil {
 		return nil, eventsError(err)
 	}
+	ballots = withExistingTeams(teams, ballots)
 
 	return createBallotInfos(teams, ballots), nil
 }
@@ -475,7 +461,7 @@ func (repo *Events) Results(eventid event.EventID) ([]*event.TeamResult, error) 
 		return nil, eventsError(err)
 	}
 
-	results := createTeamResults(teams, ballots)
+	results := createTeamResults(teams, withExistingTeams(teams, ballots))
 
 	currentEvent, err := repo.ByID(eventid)
 

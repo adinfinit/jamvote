@@ -385,6 +385,9 @@ func (server *Server) BallotsCSV(context *Context) {
 		}
 		voter := userbyid[ballot.Voter]
 		team := teambyid[ballot.Team]
+		if team == nil {
+			continue // team has been deleted
+		}
 
 		_ = writer.Write([]string{
 			voter.ID.String(),

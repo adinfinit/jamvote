@@ -84,3 +84,37 @@ func TestCreateIncompleteBallotsConcurrently(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestDeletedTeamWithBallots(t *testing.T) {
+	events := newTestDB(t).Events(t.Context())
+
+	const voter = 1
+	ev := &event.Event{ID: event.EventID(strings.ToLower(rand.Text()))}
+	if err := events.Create(ev); err != nil {
+		t.Fatal(err)
+	}
+	var teamids []event.TeamID
+	for range 2 {
+		teamid, err := events.CreateTeam(ev.ID, &event.Team{Name: "Team"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := events.SubmitBallot(ev.ID, &event.Ballot{Voter: voter, Team: teamid, Completed: true}); err != nil {
+			t.Fatal(err)
+		}
+		teamids = append(teamids, teamid)
+	}
+	if err := events.DeleteTeam(ev.ID, teamids[0]); err != nil {
+		t.Fatal(err)
+	}
+
+	if results, err := events.Results(ev.ID); err != nil || len(results) != 1 || results[0].Complete != 1 {
+		t.Errorf("Results: got %v, %v", results, err)
+	}
+	if ballots, err := events.UserBallots(ev.ID, voter); err != nil || len(ballots) != 1 {
+		t.Errorf("UserBallots: got %v, %v", ballots, err)
+	}
+	if complete, _, err := events.CreateIncompleteBallots(ev.ID, voter); err != nil || len(complete) != 1 {
+		t.Errorf("CreateIncompleteBallots: got %v, %v", complete, err)
+	}
+}
