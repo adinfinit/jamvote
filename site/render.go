@@ -127,20 +127,35 @@ func (server *Server) parseTemplates(glob string) (*template.Template, error) {
 	return t.ParseGlob(glob)
 }
 
+// template returns a copy of the templates that is bound to this request.
+//
+// Funcs modifies the template it is called on, so binding "Data" on the shared
+// templates would let concurrent requests see each other's data.
+func (context *Context) template() (*template.Template, error) {
+	var t *template.Template
+	var err error
+	if context.Site.Development {
+		t, err = context.Site.parseTemplates(context.Site.TemplatesGlob)
+	} else {
+		t, err = context.Site.Templates.Clone()
+	}
+	if err != nil {
+		return nil, err
+	}
+	return t.Funcs(template.FuncMap{"Data": func() any { return context.Data }}), nil
+}
+
 // Render renders a template.
 func (context *Context) Render(name string) {
 	context.saveSession()
 
-	t := context.Site.Templates
-	if context.Site.Development {
-		var err error
-		t, err = context.Site.parseTemplates(context.Site.TemplatesGlob)
-		if err != nil {
-			context.Site.Log.Error("failed to reload templates", "error", err)
-		}
+	t, err := context.template()
+	if err != nil {
+		context.Site.Log.Error("failed to load templates", "error", err)
+		http.Error(context.Response, "failed to load templates", http.StatusInternalServerError)
+		return
 	}
 
-	t = t.Funcs(template.FuncMap{"Data": func() any { return context.Data }})
 	if err := t.ExecuteTemplate(context.Response, name+".html", context.Data); err != nil {
 		context.Site.Log.Error("failed to render template", "template", name, "error", err)
 	}
