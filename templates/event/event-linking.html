@@ -11,6 +11,15 @@
 
 	<p class="text-muted mb-24">Teams can add members before those members have signed in, which means their accounts may not be linked to their team yet. Members also need to be approved for the event before they can vote.</p>
 
+	{{ with .JammersWithoutTeam }}
+	<div class="card mb-16">
+		<h2 class="mb-12">Approved jammers without a team</h2>
+		{{ range . }}
+		<div class="mb-4"><a href="/user/{{.ID}}">{{.Name}}</a></div>
+		{{ end }}
+	</div>
+	{{ end }}
+
 	{{ if .Linking }}
 	{{ range .Linking }}
 	<div class="card mb-16">
